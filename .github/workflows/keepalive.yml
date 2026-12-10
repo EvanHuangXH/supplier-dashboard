@@ -1,0 +1,25 @@
+name: Keepalive
+
+# GitHub 会在仓库连续 60 天没有 push 时，自动停用所有定时工作流（包括抓取任务）。
+# 这个工作流每月产生一个空提交，保持仓库活跃，防止抓取任务被静默停用。
+
+on:
+  schedule:
+    # 每月 1 号 00:00 UTC（北京时间 08:00）
+    - cron: '0 0 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create empty keepalive commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: keepalive $(date -u +%Y-%m-%d)"
+          git push
